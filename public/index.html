@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>慢息瑜伽教室｜課程報名（Supabase 教學版）</title>
+<style>
+  :root {
+    --ink: #2f3a33;
+    --muted: #66716a;
+    --bg: #fbfaf7;
+    --paper: #ffffff;
+    --sage: #5f7d68;
+    --sage-dark: #46604f;
+    --sage-soft: #e7efe9;
+    --clay: #b5653f;
+    --clay-soft: #f6e6dc;
+    --line: #dfe3dc;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    line-height: 1.7; font-size: 16px;
+  }
+  a { color: var(--sage-dark); }
+  h1, h2, h3 { line-height: 1.35; margin: 0 0 .5em; }
+  h2 { font-size: 1.55rem; }
+  h3 { font-size: 1.1rem; }
+  p { margin: 0 0 .8em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 56px 0; }
+  section:nth-of-type(even) { background: var(--paper); }
+  .eyebrow { color: var(--sage); font-weight: 700; letter-spacing: .08em; font-size: .85rem; }
+  .lead { color: var(--muted); max-width: 640px; }
+  .tag {
+    display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 10px;
+    border-radius: 999px; background: var(--clay-soft); color: var(--clay); vertical-align: middle;
+  }
+
+  /* 原型標示 */
+  .proto-bar {
+    background: #3a4a40; color: #fff; font-size: .85rem; text-align: center; padding: 8px 16px;
+  }
+  .proto-bar strong { color: #ffd9c4; }
+  .api-banner { background: var(--clay-soft); border-bottom: 2px solid var(--clay); padding: 10px 0; font-size: .92rem; }
+  .api-banner .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .api-banner[hidden] { display: none; }
+  .loading { color: var(--muted); padding: 16px; }
+  .wl-table tr.me td { background: var(--clay-soft); font-weight: 700; }
+  .sql { background: #1f2a24; color: #d9e6dc; border-radius: 10px; padding: 10px 12px; font-size: .8rem; overflow-x: auto; white-space: pre; }
+
+  /* 導覽 */
+  header.nav {
+    position: sticky; top: 0; z-index: 20; background: rgba(251,250,247,.95);
+    border-bottom: 1px solid var(--line); backdrop-filter: blur(6px);
+  }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 12px; }
+  .brand { font-weight: 800; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .nav ul { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+  .nav ul a { color: var(--ink); text-decoration: none; }
+  .nav .cta-mini {
+    background: var(--sage); color: #fff; text-decoration: none; padding: 6px 14px; border-radius: 999px;
+    font-size: .9rem; white-space: nowrap;
+  }
+
+  /* 按鈕 */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--sage);
+    background: var(--sage); color: #fff; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none;
+  }
+  .btn:hover { background: var(--sage-dark); border-color: var(--sage-dark); }
+  .btn.ghost { background: transparent; color: var(--sage-dark); }
+  .btn.ghost:hover { background: var(--sage-soft); }
+  .btn.wait { background: var(--clay); border-color: var(--clay); }
+  .btn.wait:hover { background: #9b5333; border-color: #9b5333; }
+  .btn.small { min-height: 40px; padding: 6px 14px; font-size: .9rem; }
+
+  /* 1. 首頁 */
+  .hero { padding: 72px 0 56px; background: linear-gradient(160deg, #eef3ef 0%, var(--bg) 60%); }
+  .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+  .hero h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); }
+  .hero h1 span { color: var(--sage); }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 10px; }
+  .price-note { font-size: .9rem; color: var(--muted); }
+  .first-visit {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+  }
+  .first-visit ul { margin: 0; padding-left: 1.2em; }
+  .first-visit li { margin-bottom: 6px; }
+  .placeholder-box {
+    margin-top: 14px; border: 2px dashed var(--line); border-radius: 10px; padding: 12px 14px;
+    font-size: .88rem; color: var(--muted);
+  }
+
+  /* 2. 老師 */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  section:nth-of-type(even) .card { background: var(--bg); }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--sage-soft); color: var(--sage-dark); font-weight: 800; font-size: 1.3rem; margin-bottom: 10px;
+  }
+  .meta { font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+  .why { border-left: 0; background: var(--sage-soft); padding: 10px 12px; border-radius: 10px; font-size: .95rem; }
+  .verify { font-size: .82rem; color: var(--muted); }
+
+  /* 3. 課程類型 */
+  .level { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+  .level i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: inline-block; }
+  .level i.on { background: var(--sage); }
+  .class-card dl { margin: 10px 0 0; font-size: .92rem; }
+  .class-card dt { font-weight: 700; color: var(--sage-dark); }
+  .class-card dd { margin: 0 0 6px; }
+  .grid-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+
+  /* 4. 週課表 */
+  .table-scroll { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--line); background: var(--paper); }
+  table.schedule { width: 100%; border-collapse: collapse; min-width: 720px; font-size: .95rem; }
+  .schedule th, .schedule td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .schedule th { background: var(--sage-soft); font-size: .85rem; color: var(--sage-dark); }
+  .schedule tr:last-child td { border-bottom: 0; }
+  .schedule .day-start td { border-top: 2px solid var(--line); }
+  .seat { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .status { font-weight: 700; white-space: nowrap; }
+  .status.open { color: var(--sage-dark); }
+  .status.full { color: var(--clay); }
+  .legend { font-size: .88rem; color: var(--muted); margin-top: 10px; }
+
+  /* 手機：週課表轉成單欄課卡 */
+  @media (max-width: 480px) {
+    table.schedule { min-width: 0; }
+    .table-scroll { border: 0; background: transparent; overflow: visible; }
+    .schedule thead { display: none; }
+    .schedule, .schedule tbody, .schedule tr, .schedule td { display: block; width: 100%; }
+    .schedule tr {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 12px;
+    }
+    .schedule td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; gap: 12px; }
+    .schedule td::before { content: attr(data-label); color: var(--muted); font-size: .85rem; flex-shrink: 0; }
+    .schedule .day-start td { border-top: 0; }
+    .schedule td.c-day { font-weight: 800; font-size: 1.05rem; }
+    .schedule td.c-day::before { content: none; }
+    .schedule td.c-action { padding-top: 10px; }
+    .schedule td.c-action::before { content: none; }
+    .schedule td.c-action .btn { width: 100%; }
+  }
+
+  /* 5. 報名表單 */
+  .form-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
+  form.card { padding: 24px; }
+  .field { margin-bottom: 16px; }
+  .field label.title, .field legend { display: block; font-weight: 700; margin-bottom: 6px; }
+  .field small { color: var(--muted); display: block; margin-top: 4px; }
+  fieldset.field { border: 0; padding: 0; margin: 0 0 16px; }
+  input[type=text], input[type=tel], select, textarea {
+    width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #c9cfc6; border-radius: 10px;
+    background: #fff; min-height: 44px;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices label {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid #c9cfc6; border-radius: 999px;
+    padding: 6px 14px; cursor: pointer; min-height: 40px; background: #fff;
+  }
+  .choices input { accent-color: var(--sage); }
+  .err { color: #b3261e; font-size: .88rem; margin-top: 4px; display: none; }
+  .field.invalid .err { display: block; }
+  .field.invalid input, .field.invalid select, .field.invalid textarea { border-color: #b3261e; }
+  .session-info {
+    border-radius: var(--radius); padding: 18px; background: var(--sage-soft); position: sticky; top: 72px;
+  }
+  .session-info.is-full { background: var(--clay-soft); }
+  .session-info h3 { margin-bottom: 4px; }
+  .session-info .row { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; padding: 4px 0; border-bottom: 1px dashed rgba(0,0,0,.08); }
+  .session-info .row:last-child { border-bottom: 0; }
+  .session-info .row span:first-child { color: var(--muted); }
+  .rule-recap { font-size: .88rem; background: #fff; border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  .agree { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; }
+  .agree input { margin-top: 6px; accent-color: var(--sage); }
+  .submit-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  /* 結果 */
+  .result { margin-top: 18px; border-radius: var(--radius); padding: 18px; display: none; }
+  .result.show { display: block; }
+  .result.ok { background: var(--sage-soft); border: 1px solid #b9cdbf; }
+  .result.wait { background: var(--clay-soft); border: 1px solid #e5c3af; }
+  .result .big { font-size: 1.4rem; font-weight: 800; }
+  .my-list { margin-top: 14px; }
+  .my-item { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap;
+    background: #fff; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: .92rem; }
+
+  /* 6、7 規則 */
+  .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .rules-grid ol, .rules-grid ul { padding-left: 1.2em; margin: 0; }
+  .rules-grid li { margin-bottom: 8px; }
+  .steps { counter-reset: s; list-style: none; padding: 0 !important; }
+  .steps li { position: relative; padding-left: 40px; }
+  .steps li::before {
+    counter-increment: s; content: counter(s); position: absolute; left: 0; top: 0;
+    width: 28px; height: 28px; border-radius: 50%; background: var(--sage); color: #fff;
+    display: grid; place-items: center; font-weight: 700; font-size: .9rem;
+  }
+
+  /* 候補說明對話框 */
+  dialog {
+    border: 0; border-radius: var(--radius); padding: 24px; max-width: 420px; width: calc(100% - 32px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  dialog::backdrop { background: rgba(30,40,34,.45); }
+  dialog .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+  /* 資料模型 */
+  .models summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+  .model-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .model { background: #1f2a24; color: #d9e6dc; border-radius: 12px; padding: 14px; overflow: auto; max-height: 300px; }
+  .model h4 { margin: 0 0 6px; color: #fff; font-size: .95rem; }
+  .model pre { margin: 0; font-size: .78rem; line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+  .sm-panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-top: 18px; }
+  .sm-panel .btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .flow { font-size: .88rem; color: var(--muted); }
+  .wl-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .wl-table td, .wl-table th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  .sm-log { font-size: .88rem; background: var(--sage-soft); border-radius: 10px; padding: 8px 12px; margin-top: 10px; min-height: 2.2em; }
+
+  footer { padding: 32px 0 48px; font-size: .88rem; color: var(--muted); border-top: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .nav ul { display: none; }
+    .hero-grid, .form-grid, .rules-grid { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .model-grid { grid-template-columns: 1fr; }
+    .session-info { position: static; order: -1; }
+  }
+  @media (max-width: 480px) {
+    section { padding: 40px 0; }
+    .wrap { padding: 0 16px; }
+    .hero { padding: 44px 0 36px; }
+    .hero .actions .btn { flex: 1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <strong>教學版</strong>｜已串接 Supabase 資料庫：名額、候補與遞補由後端即時處理。教室與老師皆為虛構，請勿輸入真實個資。
+</div>
+<div class="api-banner" id="api-banner" role="alert" hidden>
+  <div class="wrap"><strong>⚠ 無法連線到報名伺服器</strong>　<span id="api-banner-msg"></span>
+  <button type="button" class="btn small ghost" id="api-retry">重新連線</button></div>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">慢息瑜伽教室</a>
+    <ul>
+      <li><a href="#teachers">老師</a></li>
+      <li><a href="#types">課程類型</a></li>
+      <li><a href="#schedule">週課表</a></li>
+      <li><a href="#waitlist">候補說明</a></li>
+      <li><a href="#rules">取消規則</a></li>
+    </ul>
+    <a class="cta-mini" href="#enroll">預約體驗課</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 1. 首頁 -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">SLOW BREATH YOGA · 台北（虛構）</p>
+      <h1>僵硬的身體，<span>更歡迎來。</span></h1>
+      <p class="lead">不用先變柔軟才來上課。每堂課都有簡化動作與輔具，跟不上就休息，沒有人會跟你比。</p>
+      <div class="actions">
+        <a class="btn" href="#enroll" data-trial>預約體驗課</a>
+        <a class="btn ghost" href="#schedule">看本週課表</a>
+      </div>
+      <p class="price-note">體驗課 NT$350／堂（一般單堂 NT$450）。現場不推銷課程方案，體驗後要不要繼續，由你自己決定。</p>
+    </div>
+    <aside class="first-visit">
+      <h3>第一次來之前</h3>
+      <ul>
+        <li>請提早 10 分鐘到，櫃台會帶你看更衣室與置物櫃。</li>
+        <li>公用瑜伽墊每堂課後擦拭消毒，也歡迎自備。</li>
+        <li>穿方便活動的衣服就好，不用買專業服裝。</li>
+        <li>有舊傷或身體狀況，請在報名表告訴老師。</li>
+      </ul>
+      <div class="placeholder-box">
+        學員分享區（預留）：正式上線時放「經學員同意」的真實分享，原型不自行編寫見證。
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 2. 老師介紹 -->
+<section id="teachers">
+  <div class="wrap">
+    <p class="eyebrow">TEACHERS</p>
+    <h2>老師介紹</h2>
+    <p class="lead">比起資歷，我們更想讓你知道老師為什麼教瑜伽、上課是什麼感覺。</p>
+    <div class="grid-3" id="teacher-list"></div>
+  </div>
+</section>
+
+<!-- 3. 課程類型 -->
+<section id="types">
+  <div class="wrap">
+    <p class="eyebrow">CLASS TYPES</p>
+    <h2>課程類型</h2>
+    <p class="lead">難度以圓點表示（●○○ 入門／●●○ 基礎／●●● 進階）。第一次來，建議從「新手入門」或「椅子瑜伽」開始。</p>
+    <div class="grid-types" id="type-list"></div>
+  </div>
+</section>
+
+<!-- 4. 週課表 -->
+<section id="schedule">
+  <div class="wrap">
+    <p class="eyebrow">WEEKLY SCHEDULE</p>
+    <h2>未來 7 天課表 <span class="tag">教學版</span></h2>
+    <p class="lead">名額由後端即時計算，每 15 秒自動更新。額滿的課仍可按「加入候補」，有人取消時會依順位通知。</p>
+    <div class="table-scroll">
+      <table class="schedule">
+        <thead>
+          <tr><th>日期</th><th>時間</th><th>課程</th><th>老師</th><th>教室</th><th>名額</th><th>狀態</th><th></th></tr>
+        </thead>
+        <tbody id="schedule-body"><tr><td colspan="8" class="loading">正在向伺服器讀取課表…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="legend">名額＝可報名／總名額。開課前 30 分鐘停止線上報名；開課前 2 小時內不再遞補。</p>
+  </div>
+</section>
+
+<!-- 5. 報名表單 -->
+<section id="enroll">
+  <div class="wrap">
+    <p class="eyebrow">ENROLL</p>
+    <h2>報名／候補登記 <span class="tag">教學版</span></h2>
+    <p class="lead">選擇課程後，右側會顯示這堂課的老師、難度與名額。名額已滿時，送出就會變成候補登記；是否額滿以送出當下的資料庫為準。</p>
+    <div class="form-grid">
+      <form class="card" id="enroll-form" novalidate>
+        <div class="field" data-field="sessionId">
+          <label class="title" for="f-session">課程</label>
+          <select id="f-session"></select>
+          <div class="err">請選擇要報名的課程</div>
+        </div>
+        <div class="field" data-field="name">
+          <label class="title" for="f-name">姓名</label>
+          <input type="text" id="f-name" maxlength="20" autocomplete="name" placeholder="請輸入假名，例如：王小明">
+          <div class="err">請填寫姓名</div>
+        </div>
+        <div class="field" data-field="phone">
+          <label class="title" for="f-phone">手機</label>
+          <input type="tel" id="f-phone" inputmode="numeric" maxlength="10" placeholder="09 開頭共 10 碼（請用假號碼）">
+          <small>候補遞補時會用簡訊通知這支電話。</small>
+          <div class="err">請輸入 09 開頭的 10 碼手機號碼</div>
+        </div>
+        <fieldset class="field" data-field="experience">
+          <legend>經驗程度</legend>
+          <div class="choices">
+            <label><input type="radio" name="experience" value="none">第一次接觸</label>
+            <label><input type="radio" name="experience" value="some">偶爾練習</label>
+            <label><input type="radio" name="experience" value="regular">規律練習半年以上</label>
+          </div>
+          <div class="err">請選擇經驗程度</div>
+        </fieldset>
+        <fieldset class="field" data-field="body">
+          <legend>身體狀況</legend>
+          <div class="choices">
+            <label><input type="radio" name="bodyFlag" value="no">沒有需要老師注意的狀況</label>
+            <label><input type="radio" name="bodyFlag" value="yes">有，說明如下</label>
+          </div>
+          <textarea id="f-body" maxlength="150" placeholder="例如：右膝曾受傷、懷孕中、腰椎不適（僅供老師課前參考）" hidden></textarea>
+          <small>這些資料只給當堂老師課前參考，用來準備替代動作，不會公開。</small>
+          <div class="err" id="body-err">請選擇一項</div>
+        </fieldset>
+        <div class="field" data-field="agree">
+          <label class="agree"><input type="checkbox" id="f-agree"><span id="agree-text">我已閱讀取消規則：開課前 12 小時內取消或未到課，會扣 1 堂。</span></label>
+          <div class="err">請先確認取消規則</div>
+        </div>
+        <div class="submit-row">
+          <button type="submit" class="btn" id="submit-btn">送出報名</button>
+          <span class="price-note" id="submit-hint"></span>
+        </div>
+
+        <div class="result" id="result" aria-live="polite"></div>
+        <div class="my-list" id="my-list"></div>
+      </form>
+
+      <aside class="session-info" id="session-info" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<!-- 6、7 候補說明與取消規則 -->
+<section id="waitlist">
+  <div class="wrap rules-grid">
+    <div>
+      <p class="eyebrow">WAITLIST</p>
+      <h2>候補說明</h2>
+      <ol class="steps">
+        <li><strong>候補順位</strong>：依登記先後排序，送出後會看到自己是第幾位。</li>
+        <li><strong>通知方式</strong>：有人取消時，系統通知第 1 順位（教學版不發簡訊，請在「我的報名與候補」查看狀態）。</li>
+        <li><strong>保留回覆時間</strong>：收到通知後 2 小時內回覆確認即轉為正式報名；逾時未回覆，名額會通知下一位。</li>
+        <li>開課前 2 小時內不再遞補，未轉正的候補不扣堂、不收費。</li>
+      </ol>
+    </div>
+    <div id="rules">
+      <p class="eyebrow">CANCELLATION</p>
+      <h2>取消規則</h2>
+      <ul>
+        <li><strong>取消期限</strong>：開課前 12 小時以前取消，不扣堂。</li>
+        <li><strong>逾期取消</strong>：開課前 12 小時內取消，扣 1 堂（體驗課則不退費）。</li>
+        <li><strong>未到處理</strong>：未取消也未到課，扣 1 堂；當月累計 2 次未到，暫停線上預約 7 天。</li>
+        <li><strong>扣堂規則</strong>：堂數卡每堂扣 1 堂；遇老師請假或教室停課，不扣堂並另行通知。</li>
+        <li><strong>停業與退費</strong>：若教室停止營業，未使用的堂數依比例退費。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 資料模型（教學用） -->
+<section id="models">
+  <div class="wrap">
+    <p class="eyebrow">FOR CLASS</p>
+    <h2>資料模型（教學示範）</h2>
+    <p class="lead">下方是 API 回傳的資料，對應資料庫的 6 張資料表。StudentNote 含健康資訊，API 不會回傳。</p>
+
+    <div class="sm-panel">
+      <h3>後端狀態：<span id="sm-title"></span></h3>
+      <p class="flow">報名主線：已報名 → 已確認 → 已到課 → 結算完成（異常：已取消、未到課）<br>
+        候補副線：候補中 → 已通知遞補 → 已轉正（失效：逾時失效、自行取消）</p>
+      <p class="flow">顯示上方表單目前選擇的課程，資料來自 <code>GET /api/sessions/:id</code>，沒有姓名與電話。</p>
+      <div id="sm-waitlist"></div>
+      <p class="flow">要示範「逾時失效」：到 Supabase 的 SQL Editor，把已通知遞補那筆的保留時間改成現在，再回來重新整理：</p>
+      <div class="sql" id="sm-sql">update waitlist_entries set hold_until = now() where id = '候補編號';</div>
+    </div>
+
+    <details class="models" open>
+      <summary>展開／收合資料模型</summary>
+      <div class="model-grid" id="model-grid"></div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    慢息瑜伽教室為教學用虛構範例。課程屬一般運動練習，不提供醫療診斷或治療；如有傷病、懷孕或正在接受治療，請先諮詢醫師，並在上課前告知老師。
+  </div>
+</footer>
+
+<dialog id="wait-dialog">
+  <h3>這堂課已額滿，可以加入候補</h3>
+  <p id="wait-dialog-text"></p>
+  <ul>
+    <li>有人取消時，依順位通知你（教學版請到「我的報名與候補」查看）。</li>
+    <li>收到通知後 2 小時內回覆，就會轉為正式報名。</li>
+    <li>沒有遞補成功不扣堂、不收費。</li>
+  </ul>
+  <div class="actions">
+    <button type="button" class="btn wait" id="wait-go">填寫候補資料</button>
+    <button type="button" class="btn ghost" id="wait-close">先不要</button>
+  </div>
+</dialog>
+
+<script>
+/* ===================================================================
+   Supabase 教學版：資料都來自後端 API
+   原型裡的 Teachers、ClassSessions、Enrollments… 陣列，現在變成資料庫的 6 張資料表
+     GET  /api/config         Teacher、ClassType
+     GET  /api/schedule       ClassSession（含名額計算）
+     GET  /api/sessions/:id   一堂課的候補隊伍（不含個資）
+     POST /api/enrollments    Enrollment 或 WaitlistEntry（＋StudentNote 只存進資料庫）
+     GET  /api/my/:id         查詢自己的紀錄
+     POST /api/my/:id/cancel  取消報名／候補
+     POST /api/my/:id/accept  候補確認轉正
+   =================================================================== */
+const $ = (sel) => document.querySelector(sel);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const levelDots = (n) => `<span class="level" aria-label="難度 ${n}／3">${[1,2,3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>`;
+const LEVEL_TEXT = { 1: "入門", 2: "基礎", 3: "進階" };
+
+let CONFIG = null;          // 老師、課程類型、規則
+let SESSIONS = [];          // 未來 7 天的課
+let sessionDetail = null;   // 目前選擇課程的候補隊伍
+let myRecords = [];         // 我的報名與候補（從伺服器查回來的最新狀態）
+const byId = (list, id) => list.find(x => x.id === id);
+
+/* ---------- 呼叫 API ---------- */
+class ApiError extends Error {
+  constructor(status, code, message, fields) { super(message); this.status = status; this.code = code; this.fields = fields; }
+}
+async function api(method, path, { body, token } = {}) {
+  const headers = {};
+  if (body) headers["Content-Type"] = "application/json";
+  if (token) headers["X-Token"] = token;
+  let res;
+  try {
+    res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch (err) {
+    showApiBanner(location.protocol === "file:"
+      ? "請在專案資料夾執行 npm start，再開啟 http://localhost:3000（不要直接雙擊 index.html）。"
+      : "請確認網路連線，稍後按「重新連線」。");
+    throw new ApiError(0, "NETWORK", "無法連線到報名伺服器");
+  }
+  let data = null;
+  try { data = await res.json(); } catch (err) { /* 沒有 JSON */ }
+  if (res.status >= 500) showApiBanner(data?.error?.message || `伺服器錯誤（${res.status}）`);
+  else hideApiBanner();
+  if (!res.ok) {
+    const e = data?.error || {};
+    throw new ApiError(res.status, e.code || `HTTP_${res.status}`, e.message || "發生錯誤", e.fields);
+  }
+  return data;
+}
+function showApiBanner(msg) { $("#api-banner-msg").textContent = msg; $("#api-banner").hidden = false; }
+function hideApiBanner() { $("#api-banner").hidden = true; }
+
+/* ---------- 我的紀錄：編號與 token 存在這台裝置的 localStorage ---------- */
+const RECEIPT_KEY = "yogaDemo.receipts";
+function loadReceipts() {
+  try { return JSON.parse(localStorage.getItem(RECEIPT_KEY)) || []; } catch { return []; }
+}
+function saveReceipts(list) {
+  try { localStorage.setItem(RECEIPT_KEY, JSON.stringify(list)); } catch { /* 無法儲存就算了 */ }
+}
+function addReceipt(id, token) {
+  const list = loadReceipts().filter(r => r.id !== id);
+  list.push({ id, token });
+  saveReceipts(list);
+}
+
+/* ===================================================================
+   畫面：老師、課程類型、週課表
+   =================================================================== */
+function renderTeachers() {
+  $("#teacher-list").innerHTML = CONFIG.teachers.map(t => `
+    <article class="card">
+      <div class="avatar" aria-hidden="true">${esc(t.initial)}</div>
+      <h3>${esc(t.name)}</h3>
+      <p class="meta">${t.certifications.map(c => `${esc(c.title)}（${c.year}）`).join("、")}</p>
+      <p class="meta">專長：${t.specialties.map(esc).join("、")}</p>
+      <p class="why"><strong>為什麼教瑜伽：</strong>${esc(t.why)}</p>
+      <p><strong>教學風格：</strong>${esc(t.style)}</p>
+      <p class="verify">${t.verifyUrl
+        ? `<a href="${esc(t.verifyUrl)}" target="_blank" rel="noopener">查核認證</a>`
+        : "認證查核連結：正式上線前補上 Yoga Alliance 官網可查詢的頁面（老師為虛構，故留空）"}</p>
+    </article>`).join("");
+}
+
+function renderTypes() {
+  $("#type-list").innerHTML = CONFIG.classTypes.map(c => `
+    <article class="card class-card">
+      <h3>${esc(c.name)} ${levelDots(c.level)}</h3>
+      <span class="tag">${LEVEL_TEXT[c.level]}</span>
+      <dl>
+        <dt>適合對象</dt><dd>${esc(c.suitableFor)}</dd>
+        <dt>注意事項</dt><dd>${esc(c.notes)}</dd>
+      </dl>
+    </article>`).join("");
+}
+
+function statusText(s) {
+  if (s.state === "closed") return { text: "已截止", cls: "full" };
+  if (s.state === "open") return { text: "可報名", cls: "open" };
+  if (s.state === "full_no_waitlist") return { text: "額滿・不開放候補", cls: "full" };
+  return { text: s.waiting ? `額滿・${s.waiting} 人候補` : "額滿・可候補", cls: "full" };
+}
+
+function renderSchedule() {
+  let lastDate = "";
+  $("#schedule-body").innerHTML = SESSIONS.map(s => {
+    const type = byId(CONFIG.classTypes, s.classTypeId);
+    const teacher = byId(CONFIG.teachers, s.teacherId);
+    const st = statusText(s);
+    const dayStart = s.date !== lastDate;
+    lastDate = s.date;
+    // 重點：額滿時「不」使用 disabled，按鈕改成「加入候補」，仍然可以點
+    let button = "";
+    if (s.state === "open") button = `<button type="button" class="btn small" data-session="${s.id}" data-action="enroll">報名</button>`;
+    else if (s.state === "full") button = `<button type="button" class="btn small wait" data-session="${s.id}" data-action="wait">加入候補</button>`;
+    return `<tr class="${dayStart ? "day-start" : ""}">
+      <td class="c-day" data-label="日期">${s.dateLabel}</td>
+      <td data-label="時間">${s.start}–${s.end}</td>
+      <td data-label="課程"><span>${esc(type.name)} ${levelDots(type.level)}</span></td>
+      <td data-label="老師">${esc(teacher.name)}</td>
+      <td data-label="教室">${esc(s.room)}</td>
+      <td class="seat" data-label="名額">${s.remaining}／${s.capacity}</td>
+      <td data-label="狀態"><span class="status ${st.cls}">${st.text}</span></td>
+      <td class="c-action">${button}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="8" class="loading">未來 7 天沒有課程。</td></tr>`;
+}
+
+/* ===================================================================
+   報名表單：選課程 → 顯示老師與難度；名額 0 → 送出變候補
+   =================================================================== */
+const sessionSelect = $("#f-session");
+function sessionLabel(s) {
+  return `${s.dateLabel} ${s.start}｜${byId(CONFIG.classTypes, s.classTypeId).name}`;
+}
+function fillSessionOptions() {
+  const current = sessionSelect.value;
+  const usable = SESSIONS.filter(s => s.state === "open" || s.state === "full");
+  sessionSelect.innerHTML = `<option value="">請選擇課程</option>` + usable.map(s =>
+    `<option value="${s.id}">${sessionLabel(s)}（${s.state === "full" ? "額滿，可候補" : `剩 ${s.remaining} 位`}）</option>`).join("");
+  sessionSelect.value = usable.some(s => s.id === current) ? current : "";
+}
+
+function renderSessionInfo() {
+  const box = $("#session-info");
+  const s = byId(SESSIONS, sessionSelect.value);
+  const btn = $("#submit-btn");
+  if (!s) {
+    box.className = "session-info";
+    box.innerHTML = `<h3>還沒選課程</h3><p>選擇課程後，這裡會顯示老師、難度、適合對象與剩餘名額。</p>`;
+    btn.textContent = "送出報名";
+    btn.className = "btn";
+    $("#submit-hint").textContent = "";
+    $("#sm-title").textContent = "（請先在表單選擇課程）";
+    return;
+  }
+  const type = byId(CONFIG.classTypes, s.classTypeId);
+  const teacher = byId(CONFIG.teachers, s.teacherId);
+  const isFull = s.state !== "open";
+  const R = CONFIG.rules;
+  box.className = "session-info" + (isFull ? " is-full" : "");
+  box.innerHTML = `
+    <h3>${esc(type.name)} ${levelDots(type.level)}</h3>
+    <p class="meta">${s.dateLabel} ${s.start}–${s.end}・${esc(s.room)}</p>
+    <div class="row"><span>老師</span><span>${esc(teacher.name)}</span></div>
+    <div class="row"><span>難度</span><span>${LEVEL_TEXT[type.level]}</span></div>
+    <div class="row"><span>適合對象</span><span>${esc(type.suitableFor)}</span></div>
+    <div class="row"><span>名額</span><span>${isFull ? `額滿（${s.waiting} 人候補中${s.held ? `，${s.held} 位保留給遞補` : ""}）` : `剩 ${s.remaining}／${s.capacity} 位`}</span></div>
+    <div class="rule-recap">${isFull
+      ? `<strong>送出後會登記候補</strong>：你會是第 ${s.waiting + 1} 順位。有人取消時會通知你，請在 ${R.holdHours} 小時內回覆確認。`
+      : `<strong>送出前提醒</strong>：開課前 ${R.freeCancelHours} 小時內取消或未到課，會扣 1 堂。注意事項：${esc(type.notes)}`}</div>`;
+  btn.textContent = isFull ? "送出候補登記" : "送出報名";
+  btn.className = isFull ? "btn wait" : "btn";
+  $("#submit-hint").textContent = isFull ? "這堂已額滿，送出後會排入候補。" : "";
+  $("#sm-title").textContent = sessionLabel(s);
+}
+
+sessionSelect.addEventListener("change", () => { renderSessionInfo(); loadSessionDetail(); renderModels(); });
+
+document.querySelectorAll('input[name="bodyFlag"]').forEach(r => r.addEventListener("change", () => {
+  const yes = document.querySelector('input[name="bodyFlag"]:checked')?.value === "yes";
+  $("#f-body").hidden = !yes;
+  if (yes) $("#f-body").focus();
+}));
+
+$("#schedule-body").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-session]");
+  if (!btn) return;
+  if (btn.dataset.action === "wait") joinWaitlist(btn.dataset.session);
+  else goToForm(btn.dataset.session);
+});
+
+function goToForm(sessionId) {
+  sessionSelect.value = sessionId;
+  renderSessionInfo();
+  loadSessionDetail();
+  renderModels();
+  $("#enroll").scrollIntoView({ behavior: "smooth" });
+  setTimeout(() => $("#f-name").focus({ preventScroll: true }), 400);
+}
+
+/** 額滿時的候補入口（投影片 8：按鈕保持可點擊，觸發 joinWaitlist） */
+let pendingWaitSession = null;
+function joinWaitlist(sessionId) {
+  const s = byId(SESSIONS, sessionId);
+  pendingWaitSession = sessionId;
+  $("#wait-dialog-text").textContent =
+    `${sessionLabel(s)} 目前額滿，已有 ${s.waiting} 人候補，你登記後會是第 ${s.waiting + 1} 順位。`;
+  const dlg = $("#wait-dialog");
+  if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+}
+function closeDialog() {
+  const dlg = $("#wait-dialog");
+  if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open");
+}
+$("#wait-go").addEventListener("click", () => { closeDialog(); goToForm(pendingWaitSession); });
+$("#wait-close").addEventListener("click", closeDialog);
+
+/* ---------- 送出 ---------- */
+function setInvalid(field, bad, msg) {
+  const el = document.querySelector(`[data-field="${field}"]`);
+  el.classList.toggle("invalid", bad);
+  if (msg) el.querySelector(".err").textContent = msg;
+  return bad;
+}
+
+let submitting = false;
+$("#enroll-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (submitting) return;
+  const body = {
+    sessionId: sessionSelect.value,
+    name: $("#f-name").value.trim(),
+    phone: $("#f-phone").value.trim(),
+    experience: document.querySelector('input[name="experience"]:checked')?.value,
+    bodyFlag: document.querySelector('input[name="bodyFlag"]:checked')?.value,
+    bodyNote: $("#f-body").value.trim(),
+    agreeRules: $("#f-agree").checked
+  };
+
+  // 前端先檢查一次（後端還會再檢查）
+  let bad = false;
+  bad = setInvalid("sessionId", !body.sessionId) || bad;
+  bad = setInvalid("name", !body.name, "請填寫姓名") || bad;
+  bad = setInvalid("phone", !/^09\d{8}$/.test(body.phone), "請輸入 09 開頭的 10 碼手機號碼") || bad;
+  bad = setInvalid("experience", !body.experience) || bad;
+  bad = setInvalid("body", !body.bodyFlag || (body.bodyFlag === "yes" && !body.bodyNote),
+    !body.bodyFlag ? "請選擇一項" : "請簡單說明身體狀況，讓老師準備替代動作") || bad;
+  bad = setInvalid("agree", !body.agreeRules) || bad;
+  if (bad) { document.querySelector(".field.invalid")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+
+  const btn = $("#submit-btn");
+  submitting = true;
+  btn.textContent = "送出中…";
+  try {
+    const r = await api("POST", "/api/enrollments", { body });
+    addReceipt(r.id, r.token);
+    if (r.kind === "enrollment") {
+      showResult("ok", `<div class="big">✓ 報名成功・已寫入資料庫</div>
+        <p>報名編號 <strong>${r.id}</strong>｜${r.dateLabel} ${r.start}｜${esc(r.className)}｜${esc(r.teacherName)} 老師</p>
+        <p>請提早 10 分鐘到教室。${r.freeCancelUntil} 以前取消不扣堂。</p>`);
+    } else {
+      showResult("wait", `<div class="big">已加入候補：目前第 ${r.position} 順位</div>
+        <p>候補編號 <strong>${r.id}</strong>｜${r.dateLabel} ${r.start}｜${esc(r.className)}</p>
+        <p>有人取消時會通知 ${r.phone}；輪到你時，請在 ${CONFIG.rules.holdHours} 小時內到下方「我的報名與候補」按「確認轉正」。沒有遞補成功不扣堂。</p>`);
+    }
+    $("#enroll-form").reset();
+    $("#f-body").hidden = true;
+    sessionSelect.value = r.sessionId;
+  } catch (err) {
+    if (err.fields) {
+      for (const [k, msg] of Object.entries(err.fields)) {
+        if (document.querySelector(`[data-field="${k}"]`)) setInvalid(k, true, msg);
+      }
+    }
+    if (err.code !== "NETWORK") {
+      showResult("wait", `<div class="big">沒有送出成功</div><p>${esc(err.message)}</p>`);
+    }
+  } finally {
+    submitting = false;
+    await refreshAll();
+  }
+});
+
+function showResult(kind, html) {
+  const box = $("#result");
+  box.className = `result show ${kind}`;
+  box.innerHTML = html;
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- 我的報名與候補 ---------- */
+async function syncMyRecords() {
+  const receipts = loadReceipts();
+  const results = await Promise.all(receipts.map(r =>
+    api("GET", `/api/my/${r.id}`, { token: r.token }).then(d => ({ ...d, token: r.token }))
+      .catch(err => (err.status === 404 ? { gone: r.id } : null))));
+  const gone = results.filter(x => x?.gone).map(x => x.gone);
+  if (gone.length) saveReceipts(receipts.filter(r => !gone.includes(r.id)));   // 資料庫已重置
+  myRecords = results.filter(x => x && !x.gone);
+  renderMyList();
+}
+
+function renderMyList() {
+  if (!myRecords.length) { $("#my-list").innerHTML = ""; return; }
+  $("#my-list").innerHTML = `<h3>我的報名與候補（這台裝置）</h3>` + myRecords.map(x => {
+    let status = x.statusText, action = "";
+    if (x.kind === "enrollment") {
+      if (x.lateCancel) status += "（逾期取消，扣 1 堂）";
+      if (x.fromWaitlist) status += `（由候補 ${x.fromWaitlist} 轉正）`;
+      if (x.status === "confirmed") action = `<button type="button" class="btn small ghost" data-my="cancel" data-id="${x.id}">取消報名</button>`;
+    } else {
+      if (x.status === "waiting") {
+        status = `候補中・第 ${x.position} 順位`;
+        action = `<button type="button" class="btn small ghost" data-my="cancel" data-id="${x.id}">取消候補</button>`;
+      }
+      if (x.status === "notified") {
+        status = `輪到你了！保留至 ${x.holdUntil}`;
+        action = `<button type="button" class="btn small" data-my="accept" data-id="${x.id}">確認轉正</button>
+                  <button type="button" class="btn small ghost" data-my="cancel" data-id="${x.id}">放棄</button>`;
+      }
+    }
+    return `<div class="my-item"><span><strong>${x.id}</strong>｜${x.dateLabel} ${x.start}｜${esc(x.className)}｜${status}</span><span>${action}</span></div>`;
+  }).join("");
+}
+
+$("#my-list").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button[data-my]");
+  if (!btn) return;
+  const rec = myRecords.find(r => r.id === btn.dataset.id);
+  if (!rec) return;
+  btn.textContent = "處理中…";
+  try {
+    if (btn.dataset.my === "cancel") {
+      const r = await api("POST", `/api/my/${rec.id}/cancel`, { token: rec.token });
+      showResult("ok", `<div class="big">${rec.kind === "enrollment" ? "報名已取消" : "候補已取消"}</div><p>${esc(r.message)}</p>`);
+    } else {
+      const r = await api("POST", `/api/my/${rec.id}/accept`, { token: rec.token });
+      addReceipt(r.id, r.token);
+      showResult("ok", `<div class="big">✓ 候補轉正成功</div><p>候補 ${r.promotedFrom} 已轉為正式報名 <strong>${r.id}</strong>｜${r.dateLabel} ${r.start}｜${esc(r.className)}</p>`);
+    }
+  } catch (err) {
+    showResult("wait", `<div class="big">沒有完成</div><p>${esc(err.message)}</p>`);
+  }
+  await refreshAll();
+});
+
+/* ---------- 後端狀態：這堂課的候補隊伍 ---------- */
+async function loadSessionDetail() {
+  const id = sessionSelect.value;
+  if (!id) { sessionDetail = null; renderStateMachine(); return; }
+  try { sessionDetail = await api("GET", `/api/sessions/${id}`); } catch { sessionDetail = null; }
+  renderStateMachine();
+  renderModels();
+}
+
+function renderStateMachine() {
+  const box = $("#sm-waitlist");
+  const d = sessionDetail;
+  if (!d || d.id !== sessionSelect.value) { box.innerHTML = ""; return; }
+  const mine = new Set(loadReceipts().map(r => r.id));
+  const summary = `<p class="flow">總名額 ${d.capacity}｜已確認 ${d.confirmed}｜保留給遞補 ${d.held}｜可報名 ${d.remaining}｜候補中 ${d.waiting}</p>`;
+  if (!d.waitlist.length) { box.innerHTML = summary + `<p class="flow">這堂課目前沒有候補紀錄。</p>`; return; }
+  box.innerHTML = summary + `<table class="wl-table"><tr><th>候補編號</th><th>誰</th><th>狀態</th><th>順位</th><th>保留至</th></tr>` +
+    d.waitlist.map(w => `<tr class="${mine.has(w.id) ? "me" : ""}"><td>${w.id}</td><td>${w.demo ? "示範學員" : mine.has(w.id) ? "你" : "其他學員"}</td>
+      <td>${w.statusText}</td><td>${w.position ?? "—"}</td><td>${w.holdUntil || "—"}</td></tr>`).join("") + `</table>`;
+  const notified = d.waitlist.find(w => w.status === "notified");
+  $("#sm-sql").textContent = `update waitlist_entries set hold_until = now() where id = '${notified ? notified.id : "候補編號"}';`;
+}
+
+/* ---------- 資料模型面板 ---------- */
+function renderModels() {
+  if (!CONFIG) return;
+  const s = byId(SESSIONS, sessionSelect.value) || SESSIONS[0];
+  const enrollments = myRecords.filter(r => r.kind === "enrollment").map(({ token, ...r }) => r);
+  const waitlist = myRecords.filter(r => r.kind === "waitlist").map(({ token, ...r }) => r);
+  const blocks = [
+    ["Teacher", CONFIG.teachers.slice(0, 1), "GET /api/config（顯示第 1 位）"],
+    ["ClassType", CONFIG.classTypes.slice(0, 2), "GET /api/config（顯示前 2 種）"],
+    ["ClassSession", s ? [s] : [], "GET /api/schedule（目前選擇的課）"],
+    ["Enrollment", enrollments, "GET /api/my/:id（你的報名）"],
+    ["WaitlistEntry", waitlist, "GET /api/my/:id（你的候補）"],
+    ["StudentNote", "API 不回傳：身體狀況屬於健康資訊，只存在資料庫的 student_notes，請到 Supabase 的 Table Editor 查看。", "只給老師課前參考"]
+  ];
+  $("#model-grid").innerHTML = blocks.map(([name, data, note]) =>
+    `<div class="model"><h4>${name} <small>${note}</small></h4><pre>${esc(typeof data === "string" ? data : JSON.stringify(data, null, 2))}</pre></div>`).join("");
+}
+
+/* ---------- 讀取與定時更新 ---------- */
+async function refreshSchedule() {
+  const data = await api("GET", "/api/schedule");
+  SESSIONS = data.sessions;
+  renderSchedule();
+  fillSessionOptions();
+  renderSessionInfo();
+}
+async function refreshAll() {
+  try {
+    await refreshSchedule();
+    await syncMyRecords();
+    await loadSessionDetail();
+    renderModels();
+  } catch (err) { /* 錯誤已顯示在上方橫幅 */ }
+}
+
+async function start() {
+  try {
+    CONFIG = await api("GET", "/api/config");
+  } catch (err) {
+    $("#schedule-body").innerHTML = `<tr><td colspan="8" class="loading">讀不到課表：${esc(err.message)}</td></tr>`;
+    return;
+  }
+  renderTeachers();
+  renderTypes();
+  await refreshAll();
+  if (!start.timer) start.timer = setInterval(() => { if (!document.hidden) refreshAll(); }, 15000);
+}
+$("#api-retry").addEventListener("click", start);
+start();
+
+</script>
+</body>
+</html>
